@@ -1,14 +1,120 @@
-import { useParams } from 'react-router-dom'
+
+import { Link, useParams } from "react-router-dom";
+import { MapPin, BriefcaseBusiness, CalendarDays, ArrowLeft } from "lucide-react";
+import jobs from "../data/jobs";
 
 function JobDetails() {
-  const { id } = useParams()
+  const { id } = useParams();
+  const job = jobs.find((item) => item.id === Number(id));
+
+  if (!job) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center">
+        <h1 className="text-3xl font-bold text-gray-900">Job Not Found</h1>
+        <Link to="/jobs" className="mt-4 text-blue-600 hover:underline">
+          Back to Jobs
+        </Link>
+      </div>
+    );
+  }
 
   return (
-    <section className="max-w-7xl mx-auto px-6 py-20">
-      <h1 className="text-4xl font-bold">Job Details</h1>
-      <p className="mt-4 text-slate-600">Job ID: {id}</p>
-    </section>
-  )
+    <div className="min-h-screen bg-gray-50 px-6 py-12">
+      <div className="max-w-5xl mx-auto">
+        <Link
+          to="/jobs"
+          className="inline-flex items-center gap-2 text-gray-600 hover:text-blue-600 mb-8"
+        >
+          <ArrowLeft size={18} />
+          Back to Jobs
+        </Link>
+
+        <div className="bg-white rounded-2xl border border-gray-200 p-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+              <span className="text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                {job.type}
+              </span>
+
+              <h1 className="text-3xl font-bold text-gray-900 mt-4">
+                {job.title}
+              </h1>
+
+              <p className="text-lg text-gray-600 mt-2">{job.company}</p>
+            </div>
+
+            <Link
+              to="/login"
+              className="bg-blue-600 text-white px-7 py-3 rounded-lg font-semibold text-center hover:bg-blue-700 transition"
+            >
+              Login to Apply
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 border-y border-gray-200 py-7 my-8">
+            <div className="flex items-center gap-3">
+              <MapPin className="text-blue-600" />
+              <div>
+                <p className="text-sm text-gray-500">Location</p>
+                <p className="font-medium">{job.location}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <BriefcaseBusiness className="text-blue-600" />
+              <div>
+                <p className="text-sm text-gray-500">Workplace</p>
+                <p className="font-medium">{job.workplace}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <CalendarDays className="text-blue-600" />
+              <div>
+                <p className="text-sm text-gray-500">Posted On</p>
+                <p className="font-medium">{job.postedAt}</p>
+              </div>
+            </div>
+          </div>
+
+          <section>
+            <h2 className="text-xl font-bold text-gray-900 mb-3">
+              Salary
+            </h2>
+            <p className="text-gray-700">{job.salary}</p>
+          </section>
+
+          <section className="mt-8">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              Required Skills
+            </h2>
+
+            <div className="flex flex-wrap gap-3">
+              {job.skills.map((skill) => (
+                <span
+                  key={skill}
+                  className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-8">
+            <h2 className="text-xl font-bold text-gray-900 mb-3">
+              About This Opportunity
+            </h2>
+            <p className="text-gray-600 leading-7">
+              Join {job.company} as a {job.title}. This opportunity is
+              suitable for candidates interested in developing their
+              professional skills and working on real-world projects.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-export default JobDetails
+export default JobDetails;
