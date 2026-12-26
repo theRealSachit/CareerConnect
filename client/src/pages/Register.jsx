@@ -1,9 +1,12 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { BriefcaseBusiness, User, Mail, Lock } from "lucide-react";
 
 function Register() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -13,6 +16,8 @@ function Register() {
   });
 
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -22,20 +27,53 @@ function Register() {
     setMessage("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setMessage("");
+    setError(false);
 
     if (formData.password.length < 8) {
+      setError(true);
       setMessage("Password must contain at least 8 characters.");
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
+      setError(true);
       setMessage("Passwords do not match.");
       return;
     }
 
-    setMessage("Registration will be enabled after backend authentication is connected.");
+    try {
+      setLoading(true);
+
+      const { data } = await axios.post(
+        "http://localhost:5001/api/auth/register",
+        {
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          password: formData.password,
+          role: formData.role
+        }
+      );
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      setMessage("Account created successfully!");
+
+      setTimeout(() => {
+        navigate("/login");
+      }, 1200);
+
+    } catch (err) {
+      setError(true);
+      setMessage(
+        err.response?.data?.message || "Registration failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -142,13 +180,21 @@ function Register() {
 
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+            disabled={loading}
+            className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Create Account
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
 
           {message && (
-            <p role="status" className="text-sm text-blue-700 bg-blue-50 p-3 rounded-lg">
+            <p
+              role="status"
+              className={`text-sm p-3 rounded-lg ${
+                error
+                  ? "text-red-700 bg-red-50"
+                  : "text-green-700 bg-green-50"
+              }`}
+            >
               {message}
             </p>
           )}

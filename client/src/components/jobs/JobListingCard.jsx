@@ -1,4 +1,3 @@
-
 import { MapPin, BriefcaseBusiness, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
@@ -45,7 +44,7 @@ function JobListingCard({ job }) {
         </div>
 
         <Link
-          to={`/jobs/${job.id}`}
+          to={`/jobs/${job._id}`}
           className="flex items-center gap-1 text-blue-600 font-semibold text-sm"
         >
           View Details <ArrowUpRight size={16} />

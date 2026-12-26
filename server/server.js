@@ -1,19 +1,25 @@
-const authRoutes = require("./routes/authRoutes");
-console.log("Auth routes loaded");
+
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
 
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
+const jobRoutes = require("./routes/jobRoutes");
+const applicationRoutes = require("./routes/applicationRoutes");
+
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 app.use("/api/auth", authRoutes);
-app.get("/api/auth/test-direct", (req, res) => {
-  res.json({ message: "Direct route working" });
-});
+app.use("/api/users", userRoutes);
+app.use("/api/jobs", jobRoutes);
+app.use("/api/applications", applicationRoutes);
 
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -33,3 +39,4 @@ const startServer = async () => {
 };
 
 startServer();
+
