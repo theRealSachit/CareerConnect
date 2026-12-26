@@ -40,10 +40,13 @@ function Jobs() {
       const query = search.toLowerCase().trim();
 
       const matchesSearch =
+        !query ||
         job.title?.toLowerCase().includes(query) ||
         job.company?.toLowerCase().includes(query) ||
         job.location?.toLowerCase().includes(query) ||
-        job.skills?.some(skill => skill.toLowerCase().includes(query));
+        job.skills?.some(skill =>
+          String(skill).toLowerCase().includes(query)
+        );
 
       const matchesType = type === "All" || job.type === type;
       const matchesWorkplace =
