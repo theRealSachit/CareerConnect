@@ -27,7 +27,7 @@ function Dashboard() {
           setLoading(true);
 
           const response = await axios.get(
-            "http://localhost:5001/api/applications/my-applications",
+            `${import.meta.env.VITE_API_URL}/api/applications/my-applications`,
             {
               headers: { Authorization: `Bearer ${token}` }
             }
@@ -52,7 +52,7 @@ function Dashboard() {
         setLoading(true);
 
         const response = await axios.get(
-          "http://localhost:5001/api/jobs",
+          `${import.meta.env.VITE_API_URL}/api/jobs`,
           {
             headers: { Authorization: `Bearer ${token}` }
           }
@@ -84,7 +84,7 @@ function Dashboard() {
       setDeletingId(jobId);
 
       await axios.delete(
-        `http://localhost:5001/api/jobs/${jobId}`,
+        `${import.meta.env.VITE_API_URL}/api/jobs/${jobId}`,
         {
           headers: { Authorization: `Bearer ${token}` }
         }

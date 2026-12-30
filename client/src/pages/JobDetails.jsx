@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
@@ -26,7 +25,7 @@ function JobDetails() {
     const fetchJob = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5001/api/jobs/${id}`
+          `${import.meta.env.VITE_API_URL}/api/jobs/${id}`
         );
         setJob(response.data.job);
       } catch (error) {
@@ -45,7 +44,7 @@ function JobDetails() {
     const checkApplication = async () => {
       try {
         const response = await axios.get(
-          "http://localhost:5001/api/applications/my-applications",
+          `${import.meta.env.VITE_API_URL}/api/applications/my-applications`,
           {
             headers: { Authorization: `Bearer ${token}` }
           }
@@ -72,7 +71,7 @@ function JobDetails() {
       setMessage("");
 
       await axios.post(
-        `http://localhost:5001/api/applications/${id}`,
+        `${import.meta.env.VITE_API_URL}/api/applications/${id}`,
         { coverLetter },
         {
           headers: { Authorization: `Bearer ${token}` }

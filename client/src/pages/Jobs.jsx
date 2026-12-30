@@ -19,7 +19,7 @@ function Jobs() {
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const response = await axios.get("http://localhost:5001/api/jobs");
+        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/jobs`);
         setJobs(response.data.jobs);
       } catch (error) {
         setError("Failed to load jobs. Please try again.");

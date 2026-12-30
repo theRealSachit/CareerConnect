@@ -15,7 +15,7 @@ function Applicants() {
   const fetchApplicants = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5001/api/applications/job/${jobId}`,
+        `${import.meta.env.VITE_API_URL}/api/applications/job/${jobId}`,
         {
           headers: { Authorization: `Bearer ${token}` }
         }
@@ -36,7 +36,7 @@ function Applicants() {
   const updateStatus = async (applicationId, status) => {
     try {
       await axios.patch(
-        `http://localhost:5001/api/applications/${applicationId}/status`,
+        `${import.meta.env.VITE_API_URL}/api/applications/${applicationId}/status`,
         { status },
         {
           headers: { Authorization: `Bearer ${token}` }

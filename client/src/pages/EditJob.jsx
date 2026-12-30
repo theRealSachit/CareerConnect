@@ -29,7 +29,7 @@ function EditJob() {
     const fetchJob = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5001/api/jobs/${id}`
+          `${import.meta.env.VITE_API_URL}/api/jobs/${id}`
         );
 
         const job = response.data.job;
@@ -70,7 +70,7 @@ function EditJob() {
       setError("");
 
       await axios.put(
-        `http://localhost:5001/api/jobs/${id}`,
+        `${import.meta.env.VITE_API_URL}/api/jobs/${id}`,
         {
           ...form,
           skills: form.skills

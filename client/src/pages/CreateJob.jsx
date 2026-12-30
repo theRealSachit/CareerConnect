@@ -36,7 +36,7 @@ function CreateJob() {
 
     try {
       await axios.post(
-        "http://localhost:5001/api/jobs",
+        `${import.meta.env.VITE_API_URL}/api/jobs`,
         {
           ...form,
           skills: form.skills.split(",").map(skill => skill.trim()).filter(Boolean)
