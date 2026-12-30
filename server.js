@@ -1,10 +1,8 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const path = require('path');
 
 const app = express();
-app.use(express.urlencoded({ extended: true }));
-app.use(express.static(require('path').join(__dirname, 'public')));
+app.use(express.json());
 
 mongoose
   .connect('mongodb://127.0.0.1:27017/StudentDB')
@@ -12,25 +10,62 @@ mongoose
   .catch((err) => console.log(err));
 
 const studentSchema = new mongoose.Schema({
-  name: String,
-  email: String,
-  rollno: Number,
+  name: { type: String, required: true },
+  email: { type: String, required: true },
+  rollno: { type: Number, required: true },
 });
-
 const Student = mongoose.model('Student', studentSchema);
 
-app.post('/add-student', async (req, res) => {
+// CREATE
+app.post('/students', async (req, res) => {
   try {
-    const student = new Student({
-      name: req.body.name,
-      email: req.body.email,
-      rollno: req.body.rollno,
-    });
-    await student.save();
-    res.send('Student saved successfully!');
+    const student = await Student.create(req.body);
+    res.status(201).json(student);
   } catch (err) {
-    res.status(500).send('Error saving student');
+    res.status(400).json({ message: err.message });
   }
 });
 
-app.listen(5000, () => console.log('Server running on http://localhost:5000'));
+// READ ALL
+app.get('/students', async (req, res) => {
+  const students = await Student.find();
+  res.json(students);
+});
+
+// READ ONE
+app.get('/students/:id', async (req, res) => {
+  try {
+    const student = await Student.findById(req.params.id);
+    if (!student) return res.status(404).json({ message: 'Student not found' });
+    res.json(student);
+  } catch (err) {
+    res.status(400).json({ message: 'Invalid student ID' });
+  }
+});
+
+// UPDATE
+app.put('/students/:id', async (req, res) => {
+  try {
+    const student = await Student.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!student) return res.status(404).json({ message: 'Student not found' });
+    res.json(student);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+// DELETE
+app.delete('/students/:id', async (req, res) => {
+  try {
+    const student = await Student.findByIdAndDelete(req.params.id);
+    if (!student) return res.status(404).json({ message: 'Student not found' });
+    res.json({ message: 'Student deleted successfully' });
+  } catch (err) {
+    res.status(400).json({ message: 'Invalid student ID' });
+  }
+});
+
+app.listen(5000, () => console.log('API running on http://localhost:5000'));
