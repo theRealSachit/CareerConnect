@@ -12,6 +12,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import CreateJob from "./pages/CreateJob";
 import EditJob from "./pages/EditJob";
+import NotFound from "./pages/NotFound";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
             <Route path="/jobs/:jobId/applicants" element={<Applicants />} />
             <Route path="/create-job" element={<CreateJob />} />
             <Route path="/edit-job/:id" element={<EditJob />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Route>
       </Routes>
