@@ -1,5 +1,4 @@
-
-
+//experiment 8 server.js
 db = db.getSiblingDB("studentDB");
 
 
