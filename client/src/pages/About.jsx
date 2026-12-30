@@ -1,4 +1,4 @@
-
+//ABOUT PAGE
 import { Link } from "react-router-dom";
 import {
   Target,
