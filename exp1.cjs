@@ -1,3 +1,4 @@
+//experiment 1 server.js
 const EventEmitter = require('events');
 
 // 1. Custom EventEmitter that triggers "greet" and "exit"
