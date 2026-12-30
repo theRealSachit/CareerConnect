@@ -2,6 +2,8 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+console.log("Available DB variable:", Object.keys(process.env).filter(key => key.includes("MONGO")));
+console.log("Mongo URI loaded:", !!process.env.MONGO_URI);
 
 const connectDB = require("./config/db");
 
@@ -28,7 +30,7 @@ app.get("/", (req, res) => {
   });
 });
 
-const PORT = 5001;
+const PORT = process.env.PORT || 5001;
 
 const startServer = async () => {
   await connectDB();
