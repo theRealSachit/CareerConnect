@@ -1,71 +1,53 @@
 const express = require('express');
-const mongoose = require('mongoose');
+const { graphqlHTTP } = require('express-graphql');
+const { buildSchema } = require('graphql');
 
 const app = express();
-app.use(express.json());
 
-mongoose
-  .connect('mongodb://127.0.0.1:27017/StudentDB')
-  .then(() => console.log('MongoDB Connected'))
-  .catch((err) => console.log(err));
+// Sample data (in-memory)
+const students = [
+  { id: '1', name: 'Aarav', course: 'CSE' },
+  { id: '2', name: 'Diya', course: 'IT' },
+];
 
-const studentSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true },
-  rollno: { type: Number, required: true },
-});
-const Student = mongoose.model('Student', studentSchema);
-
-// CREATE
-app.post('/students', async (req, res) => {
-  try {
-    const student = await Student.create(req.body);
-    res.status(201).json(student);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
+const schema = buildSchema(`
+  type Student {
+    id: ID
+    name: String
+    course: String
   }
-});
 
-// READ ALL
-app.get('/students', async (req, res) => {
-  const students = await Student.find();
-  res.json(students);
-});
-
-// READ ONE
-app.get('/students/:id', async (req, res) => {
-  try {
-    const student = await Student.findById(req.params.id);
-    if (!student) return res.status(404).json({ message: 'Student not found' });
-    res.json(student);
-  } catch (err) {
-    res.status(400).json({ message: 'Invalid student ID' });
+  type Query {
+    hello: String
+    students: [Student]
+    student(id: ID!): Student
   }
-});
 
-// UPDATE
-app.put('/students/:id', async (req, res) => {
-  try {
-    const student = await Student.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
-    if (!student) return res.status(404).json({ message: 'Student not found' });
-    res.json(student);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
+  type Mutation {
+    addStudent(name: String!, course: String!): Student
   }
-});
+`);
 
-// DELETE
-app.delete('/students/:id', async (req, res) => {
-  try {
-    const student = await Student.findByIdAndDelete(req.params.id);
-    if (!student) return res.status(404).json({ message: 'Student not found' });
-    res.json({ message: 'Student deleted successfully' });
-  } catch (err) {
-    res.status(400).json({ message: 'Invalid student ID' });
-  }
-});
+const root = {
+  hello: () => 'Welcome to GraphQL API',
+  students: () => students,
+  student: ({ id }) => students.find((s) => s.id === id),
+  addStudent: ({ name, course }) => {
+    const student = { id: String(students.length + 1), name, course };
+    students.push(student);
+    return student;
+  },
+};
 
-app.listen(5000, () => console.log('API running on http://localhost:5000'));
+app.use(
+  '/graphql',
+  graphqlHTTP({
+    schema: schema,
+    rootValue: root,
+    graphiql: true,
+  }),
+);
+
+app.listen(4000, () => {
+  console.log('GraphQL server running at http://localhost:4000/graphql');
+});
