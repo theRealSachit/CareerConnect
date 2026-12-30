@@ -1,4 +1,4 @@
-
+// COMPANIES PAGE
 import { useState } from "react";
 import { Search, MapPin, BriefcaseBusiness, Building2 } from "lucide-react";
 import companies from "../data/companies";
