@@ -1,53 +1,15 @@
 const express = require('express');
-const { graphqlHTTP } = require('express-graphql');
-const { buildSchema } = require('graphql');
-
+const path = require('path');
 const app = express();
 
-// Sample data (in-memory)
-const students = [
-  { id: '1', name: 'Aarav', course: 'CSE' },
-  { id: '2', name: 'Diya', course: 'IT' },
-];
-
-const schema = buildSchema(`
-  type Student {
-    id: ID
-    name: String
-    course: String
-  }
-
-  type Query {
-    hello: String
-    students: [Student]
-    student(id: ID!): Student
-  }
-
-  type Mutation {
-    addStudent(name: String!, course: String!): Student
-  }
-`);
-
-const root = {
-  hello: () => 'Welcome to GraphQL API',
-  students: () => students,
-  student: ({ id }) => students.find((s) => s.id === id),
-  addStudent: ({ name, course }) => {
-    const student = { id: String(students.length + 1), name, course };
-    students.push(student);
-    return student;
-  },
-};
-
-app.use(
-  '/graphql',
-  graphqlHTTP({
-    schema: schema,
-    rootValue: root,
-    graphiql: true,
-  }),
-);
-
-app.listen(4000, () => {
-  console.log('GraphQL server running at http://localhost:4000/graphql');
+app.get('/files/:file', (req, res) => {
+  const fileName = path.basename(req.params.file);
+  const filePath = path.join(__dirname, 'files', fileName);
+  res.download(filePath, (err) => {
+    if (err && !res.headersSent) {
+      res.status(404).send('File not found');
+    }
+  });
 });
+
+app.listen(5000, () => console.log('Server running on port 5000'));
